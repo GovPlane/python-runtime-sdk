@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+        os: [ubuntu-latest]
+        include:
+          # Modification-time granularity differs by filesystem, and the local
+          # source detects change from it. Both are covered rather than assumed.
+          - { python: '3.12', os: macos-latest }
+          - { python: '3.12', os: windows-latest }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install
+        run: pip install -e '.[dev]'
+
+      - name: Lint
+        run: ruff check . && ruff format --check .
+
+      - name: Type-check
+        run: mypy
+
+      - name: Test with coverage
+        run: pytest --cov --cov-report=term-missing
+
+  differential:
+    name: Byte-for-byte against JavaScript
+    runs-on: ubuntu-latest
+    # The canonical form is a wire format shared with `gp-worker`, the CLI and
+    # the Node SDK. The fixtures prove agreement on four documents; this proves
+    # it on generated ones, which is what catches number formatting and key
+    # ordering — neither of which any fixture covers. See
+    # docs/canonicalisation.md.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e '.[dev]'
+      - run: pytest tests/bundle -v
+
+  wheel:
+    name: Install the built wheel and evaluate a bundle
+    runs-on: ubuntu-latest
+    # A package that type-checks but cannot be installed and used is still
+    # broken.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install build twine && python -m build && twine check --strict dist/*
+
+      - name: Smoke-test from a clean environment
+        run: |
+          python -m venv /tmp/consumer
+          /tmp/consumer/bin/pip install dist/*.whl
+          /tmp/consumer/bin/python - <<'PY'
+          import json, pathlib, tempfile
+          from govplane_sdk import Target, canonical_payload, create_local_client
+
+          target = {"service": "api", "resource": "orders", "action": "read"}
+          # The policy carries a real rule, because a policy's default only
+          # speaks for targets that policy governs — and it governs the targets
+          # its rules name. A rule-less policy decides nothing.
+          bundle = {
+              "schemaVersion": 1, "env": "prod",
+              "policies": [{
+                  "policyKey": "smoke", "activeVersion": 1,
+                  "defaults": {"effect": "allow"},
+                  "rules": [{
+                      "id": "deny-when-high", "status": "active", "priority": 100,
+                      "target": target,
+                      "when": {"op": "gte", "path": "ctx.n", "value": 5},
+                      "effect": {"type": "deny"},
+                  }],
+              }],
+          }
+
+          path = pathlib.Path(tempfile.mkdtemp()) / "policy-bundle.json"
+          path.write_text(json.dumps(bundle))
+
+          with create_local_client(path, allow_unsigned=True) as govplane:
+              assert govplane.evaluate(Target(**target), context={"n": 9}).decision == "deny"
+              assert govplane.evaluate(Target(**target), context={"n": 0}).decision == "allow"
+              # No policy governs this target, so deny by default.
+              assert govplane.evaluate(Target("x", "y", "z")).decision == "deny"
+              assert govplane.evaluate(Target(**target), context={"n": 0}, as_boolean=True) is True
+              assert canonical_payload(bundle)
+
+          print("smoke test passed")
+          PY
+
+      - name: Confirm the typing marker shipped
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile
+          wheel = next(pathlib.Path("dist").glob("*.whl"))
+          names = zipfile.ZipFile(wheel).namelist()
+          assert "govplane_sdk/py.typed" in names, names
+          print("py.typed is present")
+          PY
+
+  interop:
+    name: End to end against the real CLI
+    runs-on: ubuntu-latest
+    # The only test that proves interoperability rather than self-consistency.
+    # Allowed to fail the job rather than the build, because it depends on the
+    # CLI Toolkit being installable and activated on a runner.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e '.[dev]'
+      - run: npm install --global @govplane/cli @govplane/cli-toolkit || true
+      - run: pytest tests/integration -v
