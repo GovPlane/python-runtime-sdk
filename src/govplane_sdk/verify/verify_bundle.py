@@ -104,7 +104,7 @@ class VerifiedBundle:
 # is fine for a bundle a developer signed with the CLI on their own machine --
 # they own both halves. It is not acceptable from Govplane Cloud, where signing
 # happens in a FIPS 140-3 Level 3 HSM and a key that can leave the module
-# defeats the entire claim. See `specs/compliance/fips-140-3.md` section 5.
+# defeats the entire claim.
 ALGORITHMS_BY_ORIGIN: dict[str, tuple[str, ...]] = {
     "local": ("ECDSA_SHA_256", "HMAC_SHA256"),
     "remote": ("ECDSA_SHA_256",),

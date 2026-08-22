@@ -24,8 +24,8 @@ Value                        ``JSON.stringify``         ``json.dumps``
 over-engineering: it is an ordinary decimal, it could appear as a throttle rate
 tomorrow, and ``json.dumps`` gets it wrong.
 
-**None of this is caught by the shared fixtures.** Every number in
-``specs/fixtures/signing/`` is a small integer and every key is ASCII, so a
+**None of this is caught by the shared fixtures.** Every number in them is a
+small integer and every key is ASCII, so a
 naive ``json.dumps(..., sort_keys=True, separators=(",", ":"),
 ensure_ascii=False)`` passes all four vectors -- and then produces an
 unverifiable bundle the first time a float, a large integer or a non-ASCII key

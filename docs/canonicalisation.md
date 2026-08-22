@@ -9,9 +9,10 @@ its output looks on its own.
 
 ## The finding that drives the implementation
 
-`specs/fixtures/signing/` exists so every implementation can prove it agrees
-with the signers, and `specs/new-sdk/porting-blueprint.md` says to get those
-fixtures green before writing anything else. That advice is necessary but **not
+Govplane keeps a set of shared signing fixtures so every implementation can
+prove it agrees with the signers, and its porting guidance says to get those
+fixtures green before writing anything else. A copy of them travels with this
+package, in `tests/fixtures/signing/`. That advice is necessary but **not
 sufficient in Python**, and measurably so:
 
 ```python
@@ -97,9 +98,10 @@ writer emits `null` — which is what `JSON.stringify` does.
 3. Then write a differential test against a real JavaScript engine over
    *generated* documents. That is the test that catches what the fixtures
    cannot, and it is cheap: a few dozen lines and a `node` subprocess.
-4. Check the three traps `porting-blueprint.md` §3 names, and then check number
-   formatting specifically, because that section understates it.
+4. Check the three traps the porting guidance names — absent-is-not-null, the
+   pinned `schemaVersion`, and canonical number serialisation — and then check
+   number formatting specifically, because that section understates it.
 
-Consider extending `specs/fixtures/signing/` with a fifth bundle carrying
-floats, large integers and non-ASCII **keys**. It would turn most of the ❌ rows
-above into ✅ for every implementation at once.
+Consider extending the shared fixtures with a fifth bundle carrying floats,
+large integers and non-ASCII **keys**. It would turn most of the ❌ rows above
+into ✅ for every implementation at once.

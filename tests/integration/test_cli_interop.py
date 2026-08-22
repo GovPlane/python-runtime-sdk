@@ -324,8 +324,7 @@ def test_the_cli_and_the_sdk_agree_about_scope_on_a_local_bundle(
     reports the absent scope as a warning instead.
 
     Version-gated rather than simply inverted: the assertion below describes
-    1.1.0 and later, and an older binary is skipped rather than failed. See
-    ``specs/new-sdk/python-port.md`` section 5.
+    1.1.0 and later, and an older binary is skipped rather than failed.
     """
     if _cli_version(govplane_cli) < (1, 1, 0):
         pytest.skip("`govplane validate` infers the scope profile from 1.1.0 onwards")

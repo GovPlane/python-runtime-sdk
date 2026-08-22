@@ -126,8 +126,8 @@ def _rule_order_key(match: _Match) -> tuple[float, str, str]:
     ``String.localeCompare``, which is locale- and ICU-version-dependent. This
     uses code-point order: identical for the ASCII identifiers policy keys and
     rule ids actually use, deterministic everywhere else, and matching the
-    documented rule of "policyKey ascending". Recorded in
-    ``specs/new-sdk/python-port.md`` as a divergence the Node side should adopt.
+    documented rule of "policyKey ascending" -- a deliberate divergence, and
+    one the Node side should adopt.
     """
     priority = js_number(match.priority)
     if math.isnan(priority):

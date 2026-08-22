@@ -43,10 +43,10 @@ classifiers = [
 dependencies = ["cryptography>=42"]
 
 [project.urls]
-Homepage = "https://github.com/Govplane/govplane-runtime-sdk-python#readme"
-Repository = "https://github.com/Govplane/govplane-runtime-sdk-python"
-Issues = "https://github.com/Govplane/govplane-runtime-sdk-python/issues"
-Changelog = "https://github.com/Govplane/govplane-runtime-sdk-python/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Govplane/python-runtime-sdk#readme"
+Repository = "https://github.com/Govplane/python-runtime-sdk"
+Issues = "https://github.com/Govplane/python-runtime-sdk/issues"
+Changelog = "https://github.com/Govplane/python-runtime-sdk/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [

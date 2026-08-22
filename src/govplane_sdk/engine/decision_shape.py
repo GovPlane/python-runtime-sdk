@@ -10,10 +10,10 @@ caller who reduced it to ``True`` would proceed while silently discarding the
 rate limit -- so it reduces to ``False``, and anything that needs the limit
 reads the full decision instead.
 
-Worth noting because the specification text disagrees: ``specs/new-sdk/
-refactor.md`` describes this option as "deny, kill, and error decisions as
-false" and does not mention throttle at all. The Node implementation is the
-contract the two SDKs must share, and it puts throttle on the false side.
+Worth noting because Govplane's own written specification disagrees: it
+describes this option as "deny, kill, and error decisions as false" and does
+not mention throttle at all. The Node implementation is the contract the two
+SDKs must share, and it puts throttle on the false side.
 """
 
 from __future__ import annotations

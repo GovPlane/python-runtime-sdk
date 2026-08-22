@@ -47,7 +47,7 @@ def create_remote_client(
 
     ``verify`` is ECDSA only. A cloud bundle is signed inside a FIPS 140-3 Level
     3 HSM by a key that never leaves it; HMAC would require sharing the secret,
-    which defeats that. See ``specs/compliance/fips-140-3.md``.
+    which defeats that.
 
     ``org_id``, ``project_id`` and ``env`` address the bundle within the control
     plane, and are required here alone.

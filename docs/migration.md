@@ -148,7 +148,7 @@ The factories are **synchronous** here. Node's are `async` only because
 `readFile` and `fetch` are; the Python equivalents block, so there is no event
 loop to arrange and the SDK works from ordinary synchronous application code.
 
-Two deliberate differences, both recorded in `specs/new-sdk/python-port.md`:
+Two deliberate differences, both recorded in this SDK's own notes:
 
 - A public key of the wrong type raises `BUNDLE_SIGNATURE_CONFIG_ERROR`, where
   Node reports `BUNDLE_SIGNATURE_INVALID`. Pasting an RSA key is a

@@ -24,8 +24,9 @@ infrastructure.
 
 - `create_local_client()` and `create_remote_client()`, replacing one
   constructor that required cloud credentials whatever you were doing.
-- One canonicaliser, asserted byte-for-byte against the cross-implementation
-  fixtures in `specs/fixtures/signing/`.
+- One canonicaliser, asserted byte-for-byte against the shared signing
+  fixtures every Govplane implementation is checked against. A copy travels
+  with this package, in `tests/fixtures/signing/`.
 - One verification path for both sources, with four distinct outcomes:
   verified, unsigned, missing and unverified.
 - Evaluate by rule id: `evaluate(rule_id=..., policy_key=...)`, raising
@@ -61,8 +62,10 @@ infrastructure.
 - **Ed25519 bundle signatures.** Nothing produced them and AWS KMS cannot, so
   they could never sit behind the FIPS 140-3 Level 3 claim. Rejected by name,
   with a message pointing at the replacement.
-- **HMAC from Govplane Cloud.** Verifying HMAC requires the signing secret; see
-  `specs/compliance/fips-140-3.md` §5.
+- **HMAC from Govplane Cloud.** Verifying an HMAC signature requires the secret
+  that produced it, and a cloud signature is produced inside a FIPS 140-3 Level
+  3 HSM by a key that never leaves the module. Accepting HMAC from the cloud
+  would silently void that guarantee.
 - Isolated mode, its trigger file and the "safe bundle" vocabulary. A local
   bundle is a local bundle wherever it came from.
 - `RuntimeClient`, `RuntimeClientConfig` and the requirement for `base_url` and

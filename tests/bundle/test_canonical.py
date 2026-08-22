@@ -206,7 +206,7 @@ def test_non_ascii_is_emitted_literally_not_escaped() -> None:
 def test_numbers_serialise_exactly_as_javascript_does(literal: str, expected: str) -> None:
     """None of these is covered by the fixtures.
 
-    Every number in ``specs/fixtures/signing/`` is a small integer, so a naive
+    Every number in the shared signing fixtures is a small integer, so a naive
     ``json.dumps`` passes all four vectors and still breaks here. ``0.000001``
     is the case that matters most: an ordinary decimal that ``json.dumps``
     renders as ``1e-06``.

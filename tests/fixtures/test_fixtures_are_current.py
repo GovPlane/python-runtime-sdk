@@ -1,9 +1,9 @@
 """The vendored fixtures must not drift from the normative set.
 
-``specs/fixtures/signing/`` is the definition; ``tests/fixtures/signing/`` is a
+The Govplane monorepo holds the definition; ``tests/fixtures/signing/`` is a
 copy, because a package whose test suite reaches into another repository is not
-a package, it is half of one -- the same reasoning the Node SDK records in
-``test/helpers/vectors.ts``.
+a package, it is half of one -- the same reasoning the Node SDK applies to its
+own copy.
 
 A copy is a thing that can go stale, so this test compares the two whenever
 both are present. Once this package is extracted to its own repository the
@@ -22,7 +22,7 @@ from tests.helpers.vectors import FIXTURES
 
 
 def _normative_fixtures() -> Path | None:
-    """Finds ``specs/fixtures/signing`` by walking up, if it is there at all.
+    """Finds the monorepo's normative fixtures by walking up, if present.
 
     Searched rather than hard-coded as a parent index, so moving this package
     within the monorepo does not silently turn the comparison into a skip --

@@ -39,10 +39,11 @@ Coverage must stay at or above 80%.
 ## Things that are not ordinary changes
 
 **Canonicalisation** (`src/govplane_sdk/bundle/canonical.py` and
-`_internal/jsonio.py`) is a wire format shared with `gp-worker`,
-`@govplane/cli` and the Node SDK. Changing the bytes invalidates every
-signature ever issued. If you think it needs to change, open an issue first;
-the reasoning belongs in `specs/new-sdk/refactor.md` before any code moves.
+`_internal/jsonio.py`) is a wire format shared with Govplane Cloud, the
+`govplane` CLI and the Node SDK. Changing the bytes invalidates every signature
+ever issued. If you think it needs to change, open an issue first and let the
+reasoning be agreed there — this is not a change that can land in one
+implementation alone.
 
 **Decision semantics** (`src/govplane_sdk/engine/`) are the policy language's
 contract, and `govplane simulate` reports them to users. A change here silently

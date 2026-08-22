@@ -13,9 +13,9 @@ implementations still agree with each other is a different question, answered
 by ``tests/integration/test_cli_interop.py``, which signs with the real
 ``govplane`` binary and verifies the result here.
 
-The normative copy is ``specs/fixtures/signing/``. Regenerate from there when
-the canonical form changes deliberately -- which is a breaking change to every
-signature ever issued.
+The normative copy lives in the Govplane monorepo, alongside the CLI and the
+control plane. Regenerate from there when the canonical form changes
+deliberately -- which is a breaking change to every signature ever issued.
 """
 
 from __future__ import annotations

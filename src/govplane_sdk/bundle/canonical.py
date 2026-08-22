@@ -14,8 +14,9 @@ They must agree byte for byte, or a signature produced by one is rejected by
 another -- precisely the defect the 2.0 SDKs exist to fix. The duplication is
 deliberate rather than lazy: an SDK is a production runtime library that must
 stay standalone, and a JavaScript module cannot be shared with Python anyway.
-What keeps the copies honest is the shared fixture set in
-``specs/fixtures/signing/``, which every implementation asserts against.
+What keeps the copies honest is the shared fixture set every implementation
+asserts against; a copy travels with this package, in
+``tests/fixtures/signing/``.
 
 **If you change anything here, change it in all five places and regenerate the
 fixtures.** A silent divergence looks like "signature invalid" in production,
