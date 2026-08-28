@@ -123,7 +123,11 @@ def create_remote_client(
     # would be a poor kill switch.
     if observe is None or not observe.enabled:
         return GovplaneClient(
-            source, initial, engine=engine, trace=trace, on_error=on_error,
+            source,
+            initial,
+            engine=engine,
+            trace=trace,
+            on_error=on_error,
             on_decision=on_decision,
         )
 
@@ -152,11 +156,13 @@ def create_remote_client(
     # the kind of quiet nothing this codebase spends most of its comments
     # avoiding.
     if observer.ingestion.inert and observe.on_error is not None:
-        observe.on_error(RuntimeError(
-            "Govplane: ObserveConfig(enabled=True) but no category is, so nothing "
-            "will be sent. Set ingest_decision_tracing, ingest_custom_metrics or "
-            "ingest_performance_metrics."
-        ))
+        observe.on_error(
+            RuntimeError(
+                "Govplane: ObserveConfig(enabled=True) but no category is, so nothing "
+                "will be sent. Set ingest_decision_tracing, ingest_custom_metrics or "
+                "ingest_performance_metrics."
+            )
+        )
 
     def _record(decision: Decision) -> None:
         # Composed, never replaced: a caller's own hook keeps working.

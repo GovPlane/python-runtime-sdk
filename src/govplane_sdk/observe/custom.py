@@ -84,8 +84,7 @@ class CustomAggregator:
         category: str = "custom",
     ) -> None:
         """Counts something that happened. Summed over the interval."""
-        self._upsert(name, value, category=category, unit="count", tags=tags,
-                     aggregation="count")
+        self._upsert(name, value, category=category, unit="count", tags=tags, aggregation="count")
 
     def metric(
         self,
@@ -98,8 +97,7 @@ class CustomAggregator:
         aggregation: str = "last",
     ) -> None:
         """Records a measurement. Reduced over the interval."""
-        self._upsert(name, value, category=category, unit=unit, tags=tags,
-                     aggregation=aggregation)
+        self._upsert(name, value, category=category, unit=unit, tags=tags, aggregation=aggregation)
 
     def _upsert(
         self,
@@ -217,9 +215,7 @@ class CustomAggregator:
                 "category": bucket.category,
                 "name": bucket.name,
                 "value": (
-                    bucket.value / bucket.samples
-                    if bucket.aggregation == "avg"
-                    else bucket.value
+                    bucket.value / bucket.samples if bucket.aggregation == "avg" else bucket.value
                 ),
                 "unit": bucket.unit,
                 "tags": bucket.tags,

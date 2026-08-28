@@ -196,9 +196,7 @@ class Transport:
             if self.is_paused():
                 return
 
-            outcome = self._post_once(
-                body, key, target, is_last=attempt == self._max_attempts - 1
-            )
+            outcome = self._post_once(body, key, target, is_last=attempt == self._max_attempts - 1)
             if outcome in ("ok", "stop"):
                 return
             if attempt < self._max_attempts - 1:

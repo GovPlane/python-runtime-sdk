@@ -22,8 +22,8 @@ Mirrors the Node SDK's 2.2.0 release, feature for feature and name for name.
   ObserveConfig(
       endpoint="https://<tenantId>.ingest.govplane.com",
       enabled=True,
-      ingest_decision_tracing=True,      # what your policies decided
-      ingest_custom_metrics=True,        # what your application reports
+      ingest_decision_tracing=True,  # what your policies decided
+      ingest_custom_metrics=True,  # what your application reports
       ingest_performance_metrics=False,  # what this process is doing
   )
   ```
@@ -119,8 +119,7 @@ Mirrors the Node SDK's 2.2.0 release, feature for feature and name for name.
   policy's behaviour with its consequences:
 
   ```python
-  client.observe.event("payment.failed", category="error_rate",
-                       tags={"provider": "stripe"})
+  client.observe.event("payment.failed", category="error_rate", tags={"provider": "stripe"})
   client.observe.metric("checkout.queue_depth", depth, unit="count")
   ```
 
@@ -141,9 +140,9 @@ Mirrors the Node SDK's 2.2.0 release, feature for feature and name for name.
 
   ```python
   decision, trace = client.evaluate_with_trace(target, context=ctx)
-  client.observe.record("payment declined at capture",
-                        trace_id=trace.trace_id, level="error",
-                        code="card_declined")
+  client.observe.record(
+      "payment declined at capture", trace_id=trace.trace_id, level="error", code="card_declined"
+  )
   ```
 
   A trace id is high-cardinality and cannot be a tag on a summed series, so this

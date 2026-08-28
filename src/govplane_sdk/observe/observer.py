@@ -124,9 +124,7 @@ class Observer:
         instance_id = config.instance_id or resolve_instance_id()
         source = config.source or project_id
 
-        self._aggregator = DecisionAggregator(
-            max_series=config.max_series, on_error=self._on_error
-        )
+        self._aggregator = DecisionAggregator(max_series=config.max_series, on_error=self._on_error)
         #: Custom application metrics, recorded by the application itself.
         self.custom = CustomAggregator(self._on_error)
         #: Correlated occurrences, kept whole rather than aggregated.
@@ -307,12 +305,8 @@ class Observer:
         from datetime import UTC, datetime
 
         now = datetime.now(UTC)
-        timestamp = (
-            f"{now.strftime('%Y-%m-%dT%H:%M:%S')}.{now.microsecond // 1000:03d}Z"
-        )
-        self.records.record(
-            message, source=self._source, timestamp=timestamp, **options
-        )
+        timestamp = f"{now.strftime('%Y-%m-%dT%H:%M:%S')}.{now.microsecond // 1000:03d}Z"
+        self.records.record(message, source=self._source, timestamp=timestamp, **options)
 
     def pending(self) -> int:
         return self._aggregator.size() + self.custom.size() + self.records.size()

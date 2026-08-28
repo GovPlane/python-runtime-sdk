@@ -172,9 +172,7 @@ class HealthMonitor:
             state = self._get_bundle_state()
             if state and state.get("loaded_at_ms") is not None:
                 age = max(0.0, (at - float(state["loaded_at_ms"])) / 1000)
-                points.append(
-                    self._point(HEALTH_METRICS["bundle_age"], age, "seconds", timestamp)
-                )
+                points.append(self._point(HEALTH_METRICS["bundle_age"], age, "seconds", timestamp))
 
             return points
         except BaseException as exc:  # must not reach the caller
@@ -196,9 +194,7 @@ class HealthMonitor:
 
         # A daemon thread. The equivalent of Node's unref'd timer: a telemetry
         # loop must never be the reason a script or a job fails to exit.
-        self._thread = threading.Thread(
-            target=loop, name="govplane-health", daemon=True
-        )
+        self._thread = threading.Thread(target=loop, name="govplane-health", daemon=True)
         self._thread.start()
 
     def stop(self) -> None:

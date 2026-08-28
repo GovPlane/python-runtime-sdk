@@ -87,9 +87,7 @@ def test_an_explicit_false_is_off() -> None:
 
 
 def test_the_sampling_interval_travels_with_the_switch() -> None:
-    resolved = resolve(
-        enabled=True, ingest_performance_metrics=True, health_interval_seconds=30
-    )
+    resolved = resolve(enabled=True, ingest_performance_metrics=True, health_interval_seconds=30)
 
     assert resolved.performance is True
     assert resolved.performance_interval_seconds == 30

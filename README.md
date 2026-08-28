@@ -252,9 +252,8 @@ client = create_remote_client(
         enabled=True,
         endpoint="https://<tenantId>.ingest.govplane.com",
         source="checkout-api",
-
-        ingest_decision_tracing=True,      # what your policies decided
-        ingest_custom_metrics=True,        # what your application reports
+        ingest_decision_tracing=True,  # what your policies decided
+        ingest_custom_metrics=True,  # what your application reports
         ingest_performance_metrics=False,  # what this process is doing
     ),
 )
@@ -274,8 +273,7 @@ Your own application metrics travel the same path, which is what lets an alert
 rule correlate a policy's behaviour with its consequences:
 
 ```python
-client.observe.event("payment.failed", category="error_rate",
-                     tags={"provider": "stripe"})
+client.observe.event("payment.failed", category="error_rate", tags={"provider": "stripe"})
 client.observe.metric("checkout.queue_depth", depth, unit="count")
 ```
 

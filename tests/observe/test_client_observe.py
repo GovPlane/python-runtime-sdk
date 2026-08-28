@@ -202,8 +202,7 @@ def test_a_custom_event_ships_alongside_decision_counters() -> None:
     client, transport = _client()
     with client:
         client.evaluate(TARGET)
-        client.observe.event("payment.failed", category="error_rate",
-                             tags={"provider": "stripe"})
+        client.observe.event("payment.failed", category="error_rate", tags={"provider": "stripe"})
         client.observe.flush()
 
     names = {p["name"] for p in _points(transport)}
@@ -353,9 +352,7 @@ def test_decisions_are_not_counted_when_decision_tracing_is_off() -> None:
 def test_evaluation_is_identical_with_every_category_off() -> None:
     # The invariant the whole module is built around. Ingestion configuration is
     # not allowed to be an input to a policy decision.
-    enabled, _ = _client(
-        enabled=True, ingest_decision_tracing=False, ingest_custom_metrics=False
-    )
+    enabled, _ = _client(enabled=True, ingest_decision_tracing=False, ingest_custom_metrics=False)
     disabled, _ = _client(enabled=True, ingest_decision_tracing=True)
 
     with enabled, disabled:

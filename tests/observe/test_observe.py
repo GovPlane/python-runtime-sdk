@@ -193,9 +193,7 @@ def test_posts_to_the_ingest_host_with_project_and_env_in_the_path() -> None:
     recorder = Recorder([202])
     _transport(recorder).send([_counter()], 0)
 
-    assert recorder.calls[0].full_url == (
-        "https://abc.ingest.govplane.com/v1/proj_1/prod/metrics"
-    )
+    assert recorder.calls[0].full_url == ("https://abc.ingest.govplane.com/v1/proj_1/prod/metrics")
 
 
 def test_sends_the_runtime_key_unchanged_from_bundle_polling() -> None:
@@ -228,8 +226,7 @@ def test_never_raises_when_the_network_fails() -> None:
     def explode(request: Any, timeout: float) -> int:
         raise OSError("ECONNREFUSED")
 
-    transport = _transport(Recorder([202]), opener=explode, max_attempts=1,
-                           on_error=errors.append)
+    transport = _transport(Recorder([202]), opener=explode, max_attempts=1, on_error=errors.append)
     transport.send([_counter()], 0)  # must not raise
     assert len(errors) == 1
 
