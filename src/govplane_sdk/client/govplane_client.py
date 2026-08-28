@@ -7,6 +7,7 @@ identical, which is the property 1.x lacked.
 
 from __future__ import annotations
 
+import contextlib
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -121,6 +122,7 @@ class GovplaneClient:
         engine: EngineConfig | None = None,
         trace: TraceConfig | None = None,
         on_error: Callable[[BaseException], None] | None = None,
+        on_decision: Callable[[Decision], None] | None = None,
     ) -> None:
         self._source = source
         self._on_error = on_error
@@ -131,6 +133,10 @@ class GovplaneClient:
         self._current = initial
         self._loaded_at = _now()
         self._closed = False
+        # Set by `create_remote_client` when telemetry is configured. Held here
+        # so that `close()` stops it: an application should not have to remember
+        # to shut down something it never explicitly started.
+        self._observer: Any | None = None
 
         trace = trace or TraceConfig()
         self._engine = create_policy_engine(
@@ -145,6 +151,7 @@ class GovplaneClient:
                 trace_queue_max=trace.queue_max,
                 trace_queue_drop_policy=trace.drop_policy,
                 on_trace_sink_error=trace.on_trace_error,
+                on_decision=on_decision,
             )
         )
 
@@ -273,6 +280,14 @@ class GovplaneClient:
     def flush_traces(self) -> None:
         self._engine.flush_traces()
 
+    @property
+    def observe(self) -> Any | None:
+        """The telemetry observer, when ``observe`` was configured.
+
+        ``None`` on a local client, and on a remote client without telemetry.
+        """
+        return self._observer
+
     def close(self) -> None:
         """Stops watching and drains any pending traces.
 
@@ -285,6 +300,11 @@ class GovplaneClient:
         self._closed = True
         self._source.stop()
         self._engine.close()
+        if self._observer is not None:
+            # Best effort: ships the buffered bucket, but a slow endpoint must
+            # not stop the application from shutting down.
+            with contextlib.suppress(BaseException):  # shutdown must not raise
+                self._observer.close()
 
     def __enter__(self) -> GovplaneClient:
         return self

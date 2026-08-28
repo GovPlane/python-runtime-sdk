@@ -288,6 +288,18 @@ class EngineOptions:
     trace_queue_max: int = 1000
     trace_queue_drop_policy: TraceQueueDropPolicy = TraceQueueDropPolicy.DROP_NEW
     on_trace_sink_error: Callable[[BaseException], None] | None = None
+    # Called with every decision, unsampled, before output shaping.
+    #
+    # The counting companion to ``trace_sink``, and deliberately a different
+    # thing. A trace carries full detail and is therefore sampled and budgeted:
+    # ``evaluate()`` emits none at all, and ``evaluate_with_trace()`` emits 1%
+    # by default. That can describe a decision but cannot count one. This fires
+    # on every evaluation through either method, and receives the decision while
+    # ``policy_key`` and ``rule_id`` are still on it.
+    #
+    # It runs on the hot path. Keep it to a counter increment; anything raised
+    # here is swallowed rather than allowed to fail the evaluation.
+    on_decision: Callable[[Decision], None] | None = None
 
 
 class _TraceState:
@@ -340,6 +352,21 @@ class PolicyEngine:
 
     # --- Evaluation ------------------------------------------------------
 
+    def _notify_decision(self, decision: Decision) -> None:
+        """Fires the decision hook without letting it affect the decision.
+
+        A counter in a telemetry module has no business failing an
+        authorization call, so anything raised here is swallowed the same way a
+        trace sink's is.
+        """
+        if self._options.on_decision is None:
+            return
+        try:
+            self._options.on_decision(decision)
+        except BaseException as exc:  # must not reach the caller
+            if self._options.on_trace_sink_error is not None:
+                self._options.on_trace_sink_error(exc)
+
     def evaluate(
         self,
         request: EvaluateInput,
@@ -349,6 +376,7 @@ class PolicyEngine:
         effect_only: bool = False,
     ) -> Any:
         decision, _ = self._core_evaluate(request, want_trace=False)
+        self._notify_decision(decision)
         return shape_decision(
             decision,
             as_boolean=as_boolean,
@@ -360,6 +388,19 @@ class PolicyEngine:
         self, request: EvaluateInput, options: TraceOptions | None = None
     ) -> tuple[Decision, DecisionTrace | None]:
         """Evaluates, returning a trace when the level and budget allow one.
+
+        Wrapped so the decision hook fires exactly once regardless of which
+        branch the trace level takes, and whether a trace was emitted at all:
+        counting must not inherit tracing's sampling.
+        """
+        decision, trace = self._evaluate_with_trace_inner(request, options)
+        self._notify_decision(decision)
+        return (decision, trace)
+
+    def _evaluate_with_trace_inner(
+        self, request: EvaluateInput, options: TraceOptions | None = None
+    ) -> tuple[Decision, DecisionTrace | None]:
+        """The original ``evaluate_with_trace`` body, unchanged.
 
         The shaping options are deliberately unavailable here: a trace explains
         a decision, so reducing the decision to a boolean beside it would leave

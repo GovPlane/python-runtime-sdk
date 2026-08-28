@@ -216,6 +216,78 @@ caps the volume per window. A sink that raises is reported to `on_trace_error`
 and never fails the decision — a logging mistake must not turn a successful
 authorisation into an exception.
 
+### Counting decisions
+
+`on_decision` fires on **every** evaluation, unsampled, through both
+`evaluate()` and `evaluate_with_trace()`:
+
+```python
+client = create_local_client(
+    "bundle.json",
+    allow_unsigned=True,
+    on_decision=lambda d: statsd.increment("policy.decision", tags=[d.decision]),
+)
+```
+
+It receives the decision before output shaping, so `policy_key` and `rule_id`
+are present even when the call site asked for a bare boolean. It runs on the hot
+path — keep it to a counter increment. Anything raised is swallowed rather than
+allowed to fail the evaluation.
+
+Traces are sampled and budgeted, so they describe decisions rather than count
+them; `on_decision` is the reverse. Available on any client, with no account
+required.
+
+## Observability
+
+Govplane Cloud subscribers can report decision counts and runtime health
+directly from the SDK:
+
+```python
+from govplane_sdk.observe import ObserveConfig
+
+client = create_remote_client(
+    ...,
+    observe=ObserveConfig(
+        enabled=True,
+        endpoint="https://<tenantId>.ingest.govplane.com",
+        source="checkout-api",
+
+        ingest_decision_tracing=True,      # what your policies decided
+        ingest_custom_metrics=True,        # what your application reports
+        ingest_performance_metrics=False,  # what this process is doing
+    ),
+)
+```
+
+Ingestion is metered and billed, so each category is off until you name it.
+`ingest_performance_metrics` is the costly one — its metrics are per-instance,
+so the bill scales with replica count rather than metric count.
+`enabled=False` switches everything off without unpicking the rest of the
+config.
+
+Decisions are aggregated in-process and shipped as counts on a 300-second
+interval. Nothing from the evaluation input is sent — only which rule decided,
+what it decided, and under which bundle version.
+
+Your own application metrics travel the same path, which is what lets an alert
+rule correlate a policy's behaviour with its consequences:
+
+```python
+client.observe.event("payment.failed", category="error_rate",
+                     tags={"provider": "stripe"})
+client.observe.metric("checkout.queue_depth", depth, unit="count")
+```
+
+It cannot slow `evaluate()`, cannot raise at your application, cannot grow
+without bound, and cannot keep your process alive. It adds no dependency: the
+transport is `urllib`. If the endpoint is unreachable or your quota is
+exhausted, policies keep evaluating and only telemetry stops.
+
+Off unless configured, and `import govplane_sdk` does not import it.
+
+See [docs/observability.md](docs/observability.md) for the full reference.
+
 ## Threads and shutdown
 
 Watching and polling run on **daemon** threads, so they can never be the reason
